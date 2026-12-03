@@ -39,7 +39,7 @@ proc AfterWriteCalcFileGIDProject { filename errorflag } {
         set ret -cancel-
     }
     return $ret
-}
+} 
 
 namespace eval TrencadX {
     variable current_xml_root
@@ -75,6 +75,11 @@ namespace eval TrencadX {
                                          Quadrilateral {4  8  9} \
                                          Triangle      {3  6  6} \
                                          Line          {2  3  3} ]
+    
+    set NumElemNodeBoun [dict create Hexahedra     {4  8  9} \
+                                         Tetrahedra    {3  6  7} \
+                                         Quadrilateral {2  3  3} \
+                                         Triangle      {2  3  3}]
     
     set allProps [list e11 e22 e33 g12 g13 g23 n12 n13 n23 c11 c12 c13 c14 c15 c16 c22 c23 c24 c25 c26 c33 c34 c35 c36 c44 c45 c46 c55 c56 c66]
     set ctsProps [dict create isotrop   {e11 n12} \
@@ -722,7 +727,7 @@ proc TrencadX::PrintConditionElements { document address } {
     foreach gNode [$document selectNodes {//condition[@n=$address]/group}] {
         set condition_formats ""
         set n [$gNode @n]
-        set vals [TrencadX::GetListDOFValues $gNode]
+        set vals [TrencadX::GetListDOFValues $gNode "dof"]
             
         dict set condition_formats $n "%d $vals \n"
         GiD_WriteCalculationFile elements $condition_formats
@@ -731,27 +736,24 @@ proc TrencadX::PrintConditionElements { document address } {
 }
 
 proc TrencadX::PrintConditionFaces { document address } {
-    variable NumElemNodes
+    variable NumElemNodeBoun
     
+    # 0 lineal, 1 cuadratico, 2 cuadratico completo (indice de NumElemNodeBoun)
     set quadIndex [GiD_Info Project Quadratic]
 
     foreach gNode [$document selectNodes {//condition[@n=$address]/group}] {
-        set condition_formats ""
-        
-        set n [$gNode @n]
-        set vals [TrencadX::GetListDOFValues $gNode]
+        set n    [$gNode @n]
+        set vals [TrencadX::GetListDOFValues $gNode "dof"]
 
-        # Linear|Triangle|Quadrilateral|Tetrahedra|Hexahedra|Prism|Point|Pyramid|Sphere|Circle
-    
-        dict set condition_formats $n "%d %d %d %d %d\n"
-        GiD_WriteCalculationFile elements -elemtype Quadrilateral -elements_faces faces -unique -sorted -print_faces_conecs $condition_formats
-    
-        dict set condition_formats $n "%d %d %d %d\n"
-        GiD_WriteCalculationFile elements -elemtype Triangle -elements_faces faces -unique -sorted -print_faces_conecs $condition_formats
-    
-        dict set condition_formats $n "%d %d %d\n"
-        GiD_WriteCalculationFile elements -elemtype Line -elements_faces faces -unique -sorted -print_faces_conecs $condition_formats
-    
+        # Una pasada por tipo de elemento: el numero de %d depende de los
+        # nodos de su contorno. Formato: id_elemento nodos_contorno... vals
+        # TODO: Prism/Pyramid tienen contornos mixtos (triangulos y cuadrilateros)
+        dict for {elemtype nnList} $NumElemNodeBoun {
+            set nn  [lindex $nnList $quadIndex]
+            set fmt "%d [string repeat {%d } $nn]$vals\n"
+            GiD_WriteCalculationFile elements -elemtype $elemtype -elements_faces faces \
+                -unique -sorted -print_faces_conecs [dict create $n $fmt]
+        }
     }
 
 }
