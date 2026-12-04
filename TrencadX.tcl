@@ -675,7 +675,7 @@ proc TrencadX::WriteModels { filename } {
     set model [ TrencadX::GetNodeValue {/TrencadX_customlib_data/value[@n='model']} ]
     GiD_WriteCalculationFile puts "begin_models_list"
     GiD_WriteCalculationFile puts "  begin_model"
-    GiD_WriteCalculationFile puts "    type $model"
+    GiD_WriteCalculationFile puts "    type: $model"
     GiD_WriteCalculationFile puts "  end_model"
     GiD_WriteCalculationFile puts "end_models_list"
     
