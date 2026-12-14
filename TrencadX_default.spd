@@ -105,17 +105,17 @@
 	    </condition>
 	    <condition n="bodyLD" pn="BODY" ov='[GetBodyElem]' ovm="element" help="Select your material and the volumes related to it">
 		    <value n="flg0" pn="active"  v="1" values='0,1' state='normal'/>
-		    <value n="dof0" pn="reacc. x" v="0.0" string_is="double" state='normal'/>
+		    <value n="dof0" pn="reacc. x" v="0.0" evalcon="averagecoor" state='normal'/>
 		    <value n="flg1" pn="active"  v="1" values='0,1' state='normal'/>
-		    <value n="dof1" pn="reacc. y" v="0.0" string_is="double" state='normal'/>
+		    <value n="dof1" pn="reacc. y" v="0.0" evalcon="averagecoor" state='normal'/>
 		    <value n="flg2" pn="active"  v="1" values='0,1'          state='[FilterDOFs]'/>
-		    <value n="dof2" pn="reacc. z" v="0.0" string_is="double" state='[FilterDOFs]'/>
+		    <value n="dof2" pn="reacc. z" v="0.0" evalcon="averagecoor" state='[FilterDOFs]'/>
 		    <value n="flg3" pn="active"  v="1" values='0,1'          state='[FilterDOFs]'/>
-		    <value n="dof3" pn="momen. x" v="0.0" string_is="double" state='[FilterDOFs]'/>
+		    <value n="dof3" pn="momen. x" v="0.0" evalcon="averagecoor" state='[FilterDOFs]'/>
 		    <value n="flg4" pn="active"  v="1" values='0,1'          state='[FilterDOFs]'/>
-		    <value n="dof4" pn="momen. y" v="0.0" string_is="double" state='[FilterDOFs]'/>
+		    <value n="dof4" pn="momen. y" v="0.0" evalcon="averagecoor" state='[FilterDOFs]'/>
 		    <value n="flg5" pn="active"  v="1" values='0,1'          state='[FilterDOFs]'/>
-		    <value n="dof5" pn="momen. z" v="0.0" string_is="double" state='[FilterDOFs]'/>
+		    <value n="dof5" pn="momen. z" v="0.0" evalcon="averagecoor" state='[FilterDOFs]'/>
 	    </condition>
     </container>
 

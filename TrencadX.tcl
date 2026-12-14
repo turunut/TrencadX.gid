@@ -722,15 +722,58 @@ proc TrencadX::PrintCondition { document address } {
 
 }
 
+proc TrencadX::EvalExpression { expression x y z } {
+    # x y z son variables locales: expr sin llaves sustituye $x $y $z de la expresion
+    if { [catch { expr $expression } result] } {
+        WarnWinText "Error evaluating expression: $expression"
+        return 0.0
+    }
+    return [format "%13.6e" $result]
+}
+
 proc TrencadX::PrintConditionElements { document address } {
 
     foreach gNode [$document selectNodes {//condition[@n=$address]/group}] {
         set condition_formats ""
         set n [$gNode @n]
         set vals [TrencadX::GetListDOFValues $gNode "dof"]
-            
-        dict set condition_formats $n "%d $vals \n"
-        GiD_WriteCalculationFile elements $condition_formats
+
+        # Si todos los valores son numeros, escritura directa (rapida)
+        set all_numeric 1
+        foreach v $vals {
+            if { ![string is double -strict $v] } { set all_numeric 0; break }
+        }
+        if { $all_numeric } {
+            dict set condition_formats $n "%d $vals \n"
+            GiD_WriteCalculationFile elements $condition_formats
+            continue
+        }
+
+        # Hay expresiones: evaluar en el centroide de cada elemento
+        dict set condition_formats $n "%d\n"
+        set elements [GiD_WriteCalculationFile elements -return $condition_formats]
+        foreach e $elements {
+            set nodes [lrange [GiD_Info Mesh Elements Any $e $e] 1 end-1]
+            set xc 0.0; set yc 0.0; set zc 0.0
+            foreach node $nodes {
+                lassign [GiD_Info Mesh Nodes $node $node] dummy x y z
+                set xc [expr {$xc + $x}]
+                set yc [expr {$yc + $y}]
+                set zc [expr {$zc + $z}]
+            }
+            set nn [llength $nodes]
+            set xc [expr {$xc / $nn}]; set yc [expr {$yc / $nn}]; set zc [expr {$zc / $nn}]
+
+            set evals [list]
+            foreach v $vals {
+                if { [string is double -strict $v] } {
+                    lappend evals $v
+                } else {
+                    lappend evals [TrencadX::EvalExpression $v $xc $yc $zc]
+                }
+            }
+            GiD_WriteCalculationFile puts "$e [join $evals]"
+        }
     }
 
 }
